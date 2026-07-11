@@ -192,6 +192,13 @@ the [HACS action](https://github.com/hacs/action) and
 
 - Protocol reference: [openScale](https://github.com/oliexdev/openScale).
 
+## Disclaimer
+
+This is an independent, community-developed project and is not affiliated
+with, endorsed by, or sponsored by 1byone. All product names, logos, and
+trademarks used in this project are the property of their respective owners
+and are used for identification purposes only.
+
 ## License
 
 [MIT](LICENSE)
