@@ -1,0 +1,171 @@
+# =============================================================================
+# 1byone Health Scale — attribute each weigh-in to a person by weight
+# =============================================================================
+# Optional example package for the onebyone_scale integration. Copy it into
+# <config>/packages/ (and enable packages in configuration.yaml), then rename
+# "Person A" / "Person B" to your household members.
+#
+# All the logic lives in a single automation, triggered by the
+# `onebyone_scale_measurement` event the integration fires on every final
+# weigh-in.
+#
+# How it works:
+#   - Each person has two input_number helpers: weight and impedance. They are
+#     both the "current" value and the reference used for recognition.
+#   - Recognition uses ONLY the weight: a new reading is attributed to the
+#     person whose last known weight is closest, within a PERCENTAGE tolerance
+#     of that weight. Outside both tolerances -> unknown.
+#   - On every recognized weigh-in the person's weight and impedance are
+#     updated, so the references track slow changes over time.
+#
+# FIRST RUN: either set each person's weight once by hand
+# (input_number.scale_person_a_weight / scale_person_b_weight), OR set the
+# "Assign next weigh-in to" drop-down to a person, step on the scale to seed
+# that profile, then repeat for the other. From then on it runs by itself.
+#
+# The drop-down is also how you CORRECT a wrong attribution: pick the right
+# person and the next weigh-in is forced onto them (then it returns to Auto).
+# =============================================================================
+
+input_number:
+  scale_person_a_weight:
+    name: Person A - weight
+    min: 0
+    max: 300
+    step: 0.01
+    unit_of_measurement: kg
+    icon: mdi:scale-bathroom
+    mode: box
+  scale_person_a_impedance:
+    name: Person A - impedance
+    min: 0
+    max: 2000
+    step: 0.1
+    unit_of_measurement: "Ω"
+    icon: mdi:omega
+    mode: box
+  scale_person_b_weight:
+    name: Person B - weight
+    min: 0
+    max: 300
+    step: 0.01
+    unit_of_measurement: kg
+    icon: mdi:scale-bathroom
+    mode: box
+  scale_person_b_impedance:
+    name: Person B - impedance
+    min: 0
+    max: 2000
+    step: 0.1
+    unit_of_measurement: "Ω"
+    icon: mdi:omega
+    mode: box
+  scale_tolerance_pct:
+    name: Recognition tolerance
+    min: 1
+    max: 25
+    step: 0.5
+    unit_of_measurement: "%"
+    icon: mdi:percent
+    mode: box
+
+input_select:
+  scale_assign_next:
+    name: Assign next weigh-in to
+    options:
+      - Auto
+      - Person A
+      - Person B
+    initial: Auto
+    icon: mdi:account-question
+
+input_text:
+  scale_last_person:
+    name: Last person weighed
+    max: 40
+    icon: mdi:account-check
+
+automation:
+  - id: scale_recognize_person
+    alias: "Scale: recognize person by weight"
+    mode: queued
+    trigger:
+      - platform: event
+        event_type: onebyone_scale_measurement
+    action:
+      - variables:
+          w: "{{ trigger.event.data.weight | float(0) }}"
+          imp: "{{ trigger.event.data.impedance | float(0) }}"
+          ra: "{{ states('input_number.scale_person_a_weight') | float(0) }}"
+          rb: "{{ states('input_number.scale_person_b_weight') | float(0) }}"
+          tol: "{{ states('input_number.scale_tolerance_pct') | float(3) }}"
+          override: "{{ states('input_select.scale_assign_next') }}"
+          # Percentage deviation from the last known weight; 9999 if not seeded.
+          da: "{{ (((w - ra) | abs) / ra * 100) if ra > 0 else 9999 }}"
+          db: "{{ (((w - rb) | abs) / rb * 100) if rb > 0 else 9999 }}"
+          # Manual override from the drop-down, otherwise automatic recognition.
+          person: >-
+            {{ 'person_a' if override == 'Person A'
+               else ('person_b' if override == 'Person B'
+               else ('person_a' if (da <= tol and da <= db)
+               else ('person_b' if db <= tol else 'unknown'))) }}
+      - choose:
+          - conditions: "{{ person == 'person_a' }}"
+            sequence:
+              - service: input_number.set_value
+                target:
+                  entity_id: input_number.scale_person_a_weight
+                data:
+                  value: "{{ w }}"
+              # Keep the previous impedance if this weigh-in didn't measure one
+              # (the event reports impedance: null, e.g. weighing with socks on).
+              - service: input_number.set_value
+                target:
+                  entity_id: input_number.scale_person_a_impedance
+                data:
+                  value: >-
+                    {{ imp if imp > 0
+                       else states('input_number.scale_person_a_impedance') | float(0) }}
+              - service: input_text.set_value
+                target:
+                  entity_id: input_text.scale_last_person
+                data:
+                  value: "Person A"
+          - conditions: "{{ person == 'person_b' }}"
+            sequence:
+              - service: input_number.set_value
+                target:
+                  entity_id: input_number.scale_person_b_weight
+                data:
+                  value: "{{ w }}"
+              - service: input_number.set_value
+                target:
+                  entity_id: input_number.scale_person_b_impedance
+                data:
+                  value: >-
+                    {{ imp if imp > 0
+                       else states('input_number.scale_person_b_impedance') | float(0) }}
+              - service: input_text.set_value
+                target:
+                  entity_id: input_text.scale_last_person
+                data:
+                  value: "Person B"
+        default:
+          - service: input_text.set_value
+            target:
+              entity_id: input_text.scale_last_person
+            data:
+              value: "Unknown ({{ w }} kg)"
+          - service: persistent_notification.create
+            data:
+              title: Scale
+              message: "Unrecognized weight: {{ w }} kg (impedance {{ imp }} Ω)"
+      # After a manual assignment, set the drop-down back to Auto.
+      - choose:
+          - conditions: "{{ override != 'Auto' }}"
+            sequence:
+              - service: input_select.select_option
+                target:
+                  entity_id: input_select.scale_assign_next
+                data:
+                  option: Auto

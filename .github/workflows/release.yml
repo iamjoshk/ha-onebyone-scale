@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Attach release zip
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set manifest version from the release tag
+        # Tag "v1.2.3" (or "1.2.3") -> manifest version "1.2.3", so the
+        # version HACS installs always matches the release.
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          jq --arg version "$version" '.version = $version' \
+            custom_components/onebyone_scale/manifest.json > manifest.json.tmp
+          mv manifest.json.tmp custom_components/onebyone_scale/manifest.json
+
+      - name: Create the zip
+        run: |
+          cd custom_components/onebyone_scale
+          zip -r ../../onebyone_scale.zip .
+
+      - name: Upload the zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" onebyone_scale.zip --clobber

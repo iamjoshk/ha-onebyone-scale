@@ -1,0 +1,33 @@
+{
+    "config": {
+        "flow_title": "{name}",
+        "step": {
+            "confirm": {
+                "description": "Vuoi configurare {name}?"
+            },
+            "user": {
+                "description": "Seleziona la bilancia 1byone Health Scale, oppure inserisci manualmente il suo indirizzo MAC Bluetooth se la bilancia è spenta (formato AA:BB:CC:DD:EE:FF).",
+                "data": {
+                    "address": "Dispositivo Bluetooth o indirizzo MAC"
+                }
+            }
+        },
+        "error": {
+            "invalid_address": "Indirizzo MAC Bluetooth non valido. Formato atteso AA:BB:CC:DD:EE:FF."
+        },
+        "abort": {
+            "no_devices_found": "Nessuna bilancia 1byone Health Scale non configurata trovata nel raggio d'azione. Sali sulla bilancia per attivarla, poi riprova.",
+            "already_configured": "Questa bilancia è già configurata."
+        }
+    },
+    "entity": {
+        "sensor": {
+            "impedance": {
+                "name": "Impedenza"
+            },
+            "last_measured": {
+                "name": "Ultima misurazione"
+            }
+        }
+    }
+}

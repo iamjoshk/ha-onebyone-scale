@@ -1,0 +1,22 @@
+services:
+  homeassistant:
+    container_name: onebyone-ha-dev
+    image: ghcr.io/home-assistant/home-assistant:stable
+    volumes:
+      - ./ha-config:/config
+      # Mount the custom component read-only so edits on the host are picked up
+      # by simply restarting Home Assistant.
+      - ./custom_components/onebyone_scale:/config/custom_components/onebyone_scale:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "8123:8123"
+    restart: unless-stopped
+    # NOTE: Bluetooth is NOT available in Docker on macOS (the daemon runs in a
+    # VM without access to the host adapter). This setup is for developing and
+    # testing the integration itself: loading, config flow (manual MAC path),
+    # entities, translations and icons.
+    #
+    # On a Linux host with a local Bluetooth adapter, enable real BLE by adding:
+    #   privileged: true
+    #   network_mode: host        # (replaces the "ports" mapping above)
+    #   and mounting: /run/dbus:/run/dbus:ro

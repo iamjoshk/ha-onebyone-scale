@@ -1,0 +1,12 @@
+{
+    "entity": {
+        "sensor": {
+            "impedance": {
+                "default": "mdi:omega"
+            },
+            "last_measured": {
+                "default": "mdi:clock-outline"
+            }
+        }
+    }
+}

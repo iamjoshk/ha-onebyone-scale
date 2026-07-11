@@ -1,0 +1,15 @@
+# Home Assistant dev instance: local state is ignored, but the sample
+# configuration and the example packages are tracked.
+ha-config/*
+!ha-config/configuration.yaml
+!ha-config/packages/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# macOS
+.DS_Store

@@ -1,0 +1,33 @@
+{
+    "config": {
+        "flow_title": "{name}",
+        "step": {
+            "confirm": {
+                "description": "Do you want to set up {name}?"
+            },
+            "user": {
+                "description": "Select the 1byone Health Scale, or enter its Bluetooth MAC address manually if the scale is asleep (format AA:BB:CC:DD:EE:FF).",
+                "data": {
+                    "address": "Bluetooth device or MAC address"
+                }
+            }
+        },
+        "error": {
+            "invalid_address": "Invalid Bluetooth MAC address. Expected format AA:BB:CC:DD:EE:FF."
+        },
+        "abort": {
+            "no_devices_found": "No unconfigured 1byone Health Scale found in range. Step on the scale to wake it, then try again.",
+            "already_configured": "This scale is already configured."
+        }
+    },
+    "entity": {
+        "sensor": {
+            "impedance": {
+                "name": "Impedance"
+            },
+            "last_measured": {
+                "name": "Last measured"
+            }
+        }
+    }
+}

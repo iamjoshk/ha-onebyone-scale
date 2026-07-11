@@ -1,0 +1,15 @@
+# Loads default set of integrations. Do not remove.
+default_config:
+
+homeassistant:
+  packages: !include_dir_named packages
+
+# Text-to-speech
+tts:
+  - platform: google_translate
+
+logger:
+  default: warning
+  logs:
+    custom_components.onebyone_scale: debug
+    homeassistant.components.bluetooth: info
