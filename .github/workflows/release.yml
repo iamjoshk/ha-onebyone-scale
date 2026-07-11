@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set manifest version from the release tag
         # Tag "v1.2.3" (or "1.2.3") -> manifest version "1.2.3", so the
