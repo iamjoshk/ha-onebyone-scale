@@ -282,7 +282,7 @@ class OneByoneScale:
             ).total_seconds()
             if not 0 <= age <= HISTORY_MAX_AGE_SECONDS:
                 return  # stale stored history (or clock skew) -> ignore
-            ts = device_time.replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
+            ts = device_time
             self._report_final(
                 parsed["weight_kg"], parsed.get("impedance_ohm"), ts, "history"
             )
