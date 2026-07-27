@@ -89,8 +89,13 @@ def parse_cf_frame(data: bytes) -> dict:
         year = (data[11] << 8) | data[12]
         try:
             result["device_time"] = datetime(
-                year, data[13], data[14], data[15], data[16], data[17],
-                tzinfo=dt_util.DEFAULT_TIME_ZONE
+                year,
+                data[13],
+                data[14],
+                data[15],
+                data[16],
+                data[17],
+                tzinfo=dt_util.DEFAULT_TIME_ZONE,
             )
         except ValueError:
             pass
@@ -272,7 +277,9 @@ class OneByoneScale:
         if device_time is not None:
             if self._history_mode:
                 self._history_seen += 1
-            age = (datetime.now(tz=dt_util.DEFAULT_TIME_ZONE) - device_time).total_seconds()
+            age = (
+                datetime.now(tz=dt_util.DEFAULT_TIME_ZONE) - device_time
+            ).total_seconds()
             if not 0 <= age <= HISTORY_MAX_AGE_SECONDS:
                 return  # stale stored history (or clock skew) -> ignore
             ts = device_time.replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
