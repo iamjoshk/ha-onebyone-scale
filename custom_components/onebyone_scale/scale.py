@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
 import contextlib
-from datetime import datetime, timedelta
 import logging
+from collections.abc import Callable
+from datetime import datetime, timedelta
 
 from bleak.backends.device import BLEDevice
 from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
-
 from homeassistant.components import bluetooth
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
@@ -53,7 +52,7 @@ def build_mode_unit_cmd(unit: int = WEIGHT_UNIT_KG, group: int = 0x01) -> bytes:
 
 def build_clock_cmd() -> bytes:
     """Build the `F1 <YYYY be> MM dd HH mm ss` clock-sync command."""
-    now = datetime.now()
+    now = datetime.now(tz=dt_util.DEFAULT_TIME_ZONE)
     return bytes(
         [
             0xF1,
@@ -90,7 +89,13 @@ def parse_cf_frame(data: bytes) -> dict:
         year = (data[11] << 8) | data[12]
         try:
             result["device_time"] = datetime(
-                year, data[13], data[14], data[15], data[16], data[17]
+                year,
+                data[13],
+                data[14],
+                data[15],
+                data[16],
+                data[17],
+                tzinfo=dt_util.DEFAULT_TIME_ZONE,
             )
         except ValueError:
             pass
@@ -272,10 +277,12 @@ class OneByoneScale:
         if device_time is not None:
             if self._history_mode:
                 self._history_seen += 1
-            age = (datetime.now() - device_time).total_seconds()
+            age = (
+                datetime.now(tz=dt_util.DEFAULT_TIME_ZONE) - device_time
+            ).total_seconds()
             if not 0 <= age <= HISTORY_MAX_AGE_SECONDS:
                 return  # stale stored history (or clock skew) -> ignore
-            ts = device_time.replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
+            ts = device_time
             self._report_final(
                 parsed["weight_kg"], parsed.get("impedance_ohm"), ts, "history"
             )
