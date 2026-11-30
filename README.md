@@ -11,15 +11,18 @@ body-composition Bluetooth scale (the model that advertises itself as
 
 It connects to the scale using Home Assistant's built-in Bluetooth stack,
 performs the vendor handshake, and exposes the measured **weight** and
-**impedance** as sensors. An event is fired on every finalized weigh-in so you
-can build automations on top (e.g. attribute the reading to a person — an
-example is included).
+**impedance** as sensors. Choose the scale display unit (kg, lb, or st) during
+setup and change it later in the integration options. The integration provides
+weight sensors in all three units, enabling only the selected unit by default.
+An event is fired on every finalized weigh-in so you can build automations on
+top (e.g. attribute the reading to a person — an example is included).
 
 ## Features
 
 - **Fully local** — Bluetooth only. No cloud, no vendor app, no account.
 - **Auto-discovery** of the scale, with manual MAC entry as a fallback.
-- Sensors: **Weight** (kg), **Impedance** (Ω), **Last measured** (timestamp).
+- Sensors: **Weight** (kg, lb, and st), **Impedance** (Ω), **Last measured**
+  (timestamp).
 - **Catches missed weigh-ins**: if Home Assistant wasn't connected while you
   stepped on the scale, the stored measurement is read from the scale's
   memory on the next connection (recent ones only, so old history is never
@@ -76,6 +79,8 @@ That's it — step on the scale and the sensors populate within a few seconds.
 | Entity | Description |
 | --- | --- |
 | `sensor.health_scale_weight` | Weight in kg, updated live while you stand on the scale. |
+| `sensor.health_scale_weight_lb` | Weight in lb; disabled by default unless lb is selected for the scale display. |
+| `sensor.health_scale_weight_st` | Weight in st; disabled by default unless st is selected for the scale display. |
 | `sensor.health_scale_impedance` | Body impedance in Ω (only measured barefoot). |
 | `sensor.health_scale_last_measured` | Timestamp of the last finalized weigh-in. |
 
@@ -142,8 +147,9 @@ To use it:
 - Body-composition metrics (fat/water/muscle percentages) are **not**
   computed; the integration exposes the raw impedance instead, so you can feed
   it into whatever formula or tooling you prefer.
-- Weight is always reported in **kilograms**; use Home Assistant's unit system
-  to display it differently.
+- Measurement frames and event weights are always in **kilograms**. The
+  integration also provides lb and st weight sensors, and configures the scale
+  display independently.
 
 ## Troubleshooting
 

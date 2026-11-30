@@ -3,12 +3,16 @@
         "flow_title": "{name}",
         "step": {
             "confirm": {
-                "description": "Do you want to set up {name}?"
+                "description": "Do you want to set up {name}?",
+                "data": {
+                    "display_unit": "Scale display unit"
+                }
             },
             "user": {
                 "description": "Select the 1byone Health Scale, or enter its Bluetooth MAC address manually if the scale is asleep (format AA:BB:CC:DD:EE:FF).",
                 "data": {
-                    "address": "Bluetooth device or MAC address"
+                    "address": "Bluetooth device or MAC address",
+                    "display_unit": "Scale display unit"
                 }
             }
         },
@@ -20,6 +24,16 @@
             "already_configured": "This scale is already configured."
         }
     },
+    "options": {
+        "step": {
+            "init": {
+                "description": "Choose the unit shown on the scale display. The integration provides weight sensors in kilograms, pounds, and stones.",
+                "data": {
+                    "display_unit": "Scale display unit"
+                }
+            }
+        }
+    },
     "entity": {
         "sensor": {
             "impedance": {
@@ -27,6 +41,12 @@
             },
             "last_measured": {
                 "name": "Last measured"
+            },
+            "weight_lb": {
+                "name": "Weight (lb)"
+            },
+            "weight_st": {
+                "name": "Weight (st)"
             }
         }
     }

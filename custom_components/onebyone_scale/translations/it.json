@@ -3,12 +3,16 @@
         "flow_title": "{name}",
         "step": {
             "confirm": {
-                "description": "Vuoi configurare {name}?"
+                "description": "Vuoi configurare {name}?",
+                "data": {
+                    "display_unit": "Unità di visualizzazione della bilancia"
+                }
             },
             "user": {
                 "description": "Seleziona la bilancia 1byone Health Scale, oppure inserisci manualmente il suo indirizzo MAC Bluetooth se la bilancia è spenta (formato AA:BB:CC:DD:EE:FF).",
                 "data": {
-                    "address": "Dispositivo Bluetooth o indirizzo MAC"
+                    "address": "Dispositivo Bluetooth o indirizzo MAC",
+                    "display_unit": "Unità di visualizzazione della bilancia"
                 }
             }
         },
@@ -20,6 +24,16 @@
             "already_configured": "Questa bilancia è già configurata."
         }
     },
+    "options": {
+        "step": {
+            "init": {
+                "description": "Scegli l'unità mostrata sul display della bilancia. L'integrazione fornisce sensori di peso in chilogrammi, libbre e stone.",
+                "data": {
+                    "display_unit": "Unità di visualizzazione della bilancia"
+                }
+            }
+        }
+    },
     "entity": {
         "sensor": {
             "impedance": {
@@ -27,6 +41,12 @@
             },
             "last_measured": {
                 "name": "Ultima misurazione"
+            },
+            "weight_lb": {
+                "name": "Peso (lb)"
+            },
+            "weight_st": {
+                "name": "Peso (st)"
             }
         }
     }

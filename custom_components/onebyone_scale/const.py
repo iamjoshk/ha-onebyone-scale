@@ -12,8 +12,27 @@ DEVICE_NAME = "Health Scale"
 UUID_FFF4 = "0000fff4-0000-1000-8000-00805f9b34fb"  # NOTIFY: CF weight frames + ACKs
 UUID_FFF1 = "0000fff1-0000-1000-8000-00805f9b34fb"  # WRITE : command pipe (FD/F1/F2)
 
+# Display unit stored on the config entry.
+CONF_DISPLAY_UNIT = "display_unit"
+DISPLAY_UNIT_KG = "kg"
+DISPLAY_UNIT_LB = "lb"
+DISPLAY_UNIT_ST = "st"
+DISPLAY_UNITS = (DISPLAY_UNIT_KG, DISPLAY_UNIT_LB, DISPLAY_UNIT_ST)
+
 # Weight unit sent to the scale: 0x00=kg, 0x01=lb, 0x02=st.
 WEIGHT_UNIT_KG = 0x00
+WEIGHT_UNIT_LB = 0x01
+WEIGHT_UNIT_ST = 0x02
+DISPLAY_UNIT_CODES = {
+    DISPLAY_UNIT_KG: WEIGHT_UNIT_KG,
+    DISPLAY_UNIT_LB: WEIGHT_UNIT_LB,
+    DISPLAY_UNIT_ST: WEIGHT_UNIT_ST,
+}
+WEIGHT_SENSOR_KEYS = {
+    DISPLAY_UNIT_KG: "weight",
+    DISPLAY_UNIT_LB: "weight_lb",
+    DISPLAY_UNIT_ST: "weight_st",
+}
 
 # Seconds of inactivity after which we drop the connection to save battery.
 IDLE_DISCONNECT_SECONDS = 45

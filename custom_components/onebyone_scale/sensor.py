@@ -18,8 +18,20 @@ from homeassistant.helpers.device_registry import CONNECTION_BLUETOOTH, DeviceIn
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import OneByoneScaleConfigEntry
-from .const import DOMAIN
+from .const import (
+    DISPLAY_UNIT_KG,
+    DISPLAY_UNIT_LB,
+    DISPLAY_UNIT_ST,
+    DOMAIN,
+)
 from .scale import OneByoneScale
+
+
+def _convert_weight(scale: OneByoneScale, factor: float) -> float | None:
+    """Convert the latest kilogram reading into another mass unit."""
+    if scale.weight is None:
+        return None
+    return round(scale.weight * factor, 2)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -37,6 +49,24 @@ SENSORS: tuple[OneByoneSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=2,
         value_fn=lambda scale: scale.weight,
+    ),
+    OneByoneSensorDescription(
+        key="weight_lb",
+        translation_key="weight_lb",
+        device_class=SensorDeviceClass.WEIGHT,
+        native_unit_of_measurement=UnitOfMass.POUNDS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        value_fn=lambda scale: _convert_weight(scale, 2.2046226218487757),
+    ),
+    OneByoneSensorDescription(
+        key="weight_st",
+        translation_key="weight_st",
+        device_class=SensorDeviceClass.WEIGHT,
+        native_unit_of_measurement=UnitOfMass.STONES,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        value_fn=lambda scale: _convert_weight(scale, 1 / 6.35029318),
     ),
     OneByoneSensorDescription(
         key="impedance",
@@ -81,6 +111,11 @@ class OneByoneScaleSensor(RestoreSensor):
         self._restored_value: float | datetime | None = None
         self.entity_description = description
         self._attr_unique_id = f"{scale.address}_{description.key}"
+        self._attr_entity_registry_enabled_default = description.key == {
+            DISPLAY_UNIT_KG: "weight",
+            DISPLAY_UNIT_LB: "weight_lb",
+            DISPLAY_UNIT_ST: "weight_st",
+        }[scale.display_unit]
         self._attr_device_info = DeviceInfo(
             connections={(CONNECTION_BLUETOOTH, scale.address)},
             identifiers={(DOMAIN, scale.address)},

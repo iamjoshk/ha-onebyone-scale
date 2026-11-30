@@ -21,6 +21,7 @@ from .const import (
     CONNECT_TIMEOUT_SECONDS,
     DEDUP_SECONDS,
     DEDUP_WEIGHT_DELTA,
+    DISPLAY_UNIT_CODES,
     EVENT_MEASUREMENT,
     FINAL_DISCONNECT_SECONDS,
     HISTORY_CLEAR,
@@ -107,13 +108,19 @@ class OneByoneScale:
     """Manage the on-demand BLE connection and decoded state for one scale."""
 
     def __init__(
-        self, hass: HomeAssistant, entry: ConfigEntry, address: str, name: str
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry,
+        address: str,
+        name: str,
+        display_unit: str,
     ) -> None:
         """Initialize the scale."""
         self.hass = hass
         self.entry = entry
         self.address = address
         self.name = name
+        self.display_unit = display_unit
 
         self._ble_device: BLEDevice | None = None
         self._client: BleakClientWithServiceCache | None = None
@@ -230,7 +237,11 @@ class OneByoneScale:
         self._history_seen = 0
 
         await client.start_notify(UUID_FFF4, self._on_notify)
-        await client.write_gatt_char(UUID_FFF1, build_mode_unit_cmd(), response=True)
+        await client.write_gatt_char(
+            UUID_FFF1,
+            build_mode_unit_cmd(DISPLAY_UNIT_CODES[self.display_unit]),
+            response=True,
+        )
         await client.write_gatt_char(UUID_FFF1, build_clock_cmd(), response=True)
         # Read any measurement taken while we were disconnected (this catches
         # weigh-ins we connect too late to see live).
