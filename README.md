@@ -1,8 +1,8 @@
 # 1byone Health Scale — Home Assistant integration
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![Validate](https://github.com/sibest19/ha-onebyone-scale/actions/workflows/validate.yml/badge.svg)](https://github.com/sibest19/ha-onebyone-scale/actions/workflows/validate.yml)
-[![GitHub release](https://img.shields.io/github/v/release/sibest19/ha-onebyone-scale)](https://github.com/sibest19/ha-onebyone-scale/releases)
+[![Validate](https://github.com/iamjoshk/ha-onebyone-scale/actions/workflows/validate.yml/badge.svg)](https://github.com/iamjoshk/ha-onebyone-scale/actions/workflows/validate.yml)
+[![GitHub release](https://img.shields.io/github/v/release/iamjoshk/ha-onebyone-scale)](https://github.com/iamjoshk/ha-onebyone-scale/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Local, no-cloud Home Assistant integration for the **1byone "Health Scale"**
@@ -47,10 +47,10 @@ top (e.g. attribute the reading to a person — an example is included).
 ### HACS (recommended)
 
 1. In HACS, open **⋮ → Custom repositories** and add
-   `https://github.com/sibest19/ha-onebyone-scale` with category
+   `https://github.com/iamjoshk/ha-onebyone-scale` with category
    **Integration** — or click:
 
-   [![Open your Home Assistant instance and add this repository to HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sibest19&repository=ha-onebyone-scale&category=integration)
+   [![Open your Home Assistant instance and add this repository to HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=iamjoshk&repository=ha-onebyone-scale&category=integration)
 
 2. Search for **1byone Health Scale** in HACS and install it.
 3. Restart Home Assistant.
@@ -58,7 +58,7 @@ top (e.g. attribute the reading to a person — an example is included).
 ### Manual
 
 1. Download `onebyone_scale.zip` from the
-   [latest release](https://github.com/sibest19/ha-onebyone-scale/releases/latest)
+   [latest release](https://github.com/iamjoshk9/ha-onebyone-scale/releases/latest)
    and extract it into `<config>/custom_components/onebyone_scale/`.
 2. Restart Home Assistant.
 
